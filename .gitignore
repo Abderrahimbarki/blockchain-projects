@@ -1,2 +1,8 @@
 /project 1/__pycache__
 /docs
+/project 2/.python_packages/
+/project 2/.wheels/
+/project 2/__pycache__/
+/project 2/lib/__pycache__/
+/project 2/tests/__pycache__/
+/.superpowers/
