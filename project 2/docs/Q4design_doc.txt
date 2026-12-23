@@ -1,14 +1,30 @@
-######################################################################
-#
-# TODO: Write a short (1-3 paragraph) design document about your solution to Q4.
-#       Please include the following:
-#     
-#         1) An explanation of what you wrote and how the ScriptPubKey works
-#         2) Briefly, how the ScriptPubKey you wrote fits into the bigger 
-#            picture of this atomic swap.
-#         3) Consider the case of Alice sending coins to Bob with coinExchangeScript:
-#            Why can Alice always get her money back if Bob doesn't redeem it? 
-#            Why can't this be solved with a simple 1-of-2 multisig? 
-#
+Q4 Design Document: Cross-chain Atomic Swap
 
+1) What I wrote and how the ScriptPubKey works
+coinExchangeScript uses OP_IF / OP_ELSE to give two ways of spending the coins.
+In the first, the recipient provides a signature, the secret x and TRUE. The
+script hashes x with OP_HASH160, checks that it equals the stored hash, and then
+checks the recipient's signature. In the second, the scriptSig provides the
+recipient's signature, the sender's signature and FALSE. The script then
+requires both signatures to be valid. coinExchangeScriptSig1 and
+coinExchangeScriptSig2 build these two scriptSigs.
 
+2) How it fits into the atomic swap
+Alice chooses x and locks her BTC for Bob using H(x), after Bob has signed a
+time-locked refund for her. Bob then locks his BCY coins for Alice using the
+same H(x), with his own refund signed by Alice. When Alice redeems Bob's coins,
+she reveals x on the blockchain, and Bob uses it to redeem Alice's coins.
+Bob's locktime is shorter than Alice's, so Alice must reveal x early enough for
+Bob to still have time to claim before her refund becomes valid.
+
+3) Refunds and why 1-of-2 multisig does not work
+Alice can get her money back because she has Bob's signature on a refund
+transaction before she broadcasts her swap transaction. If Bob does not redeem,
+she waits for the locktime, adds her own signature and broadcasts the refund.
+Bob's signature covers the locktime, so it cannot be changed without making his
+signature invalid. The time restriction is in this refund transaction, not in
+the ScriptPubKey.
+
+A 1-of-2 multisig would let either person spend the coins alone at any time.
+Bob could take Alice's coins without knowing x or locking any coins himself, and
+Alice could take her coins back before Bob redeems, even after claiming his.
